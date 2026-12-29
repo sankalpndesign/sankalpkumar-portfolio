@@ -1,5 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sankalp Kumar Portfolio</title>
+<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>document.documentElement.dataset.theme='light'</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@300..700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -1344,12 +1352,16 @@ function tlFill(){const t=$('#tl'),r=t.getBoundingClientRect();const p=Math.max(
 
 /* resume downloads */
 let DL=null;
-(async()=>{try{DL=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DL=null}if(!DL)$('#rnote').hidden=false})();
+(async()=>{try{DL=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DL=null}if(!DL&&window.claude)$('#rnote').hidden=false})();
 $$('[data-dl]').forEach(btn=>btn.addEventListener('click',async()=>{
   const r=RESUMES[btn.dataset.dl];
-  if(!DL){toast('Downloads are not available in this view');return}
+  if(!DL&&window.claude){toast('Downloads are not available in this view');return}
   try{const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    await DL.save({filename:r.file,data:new Blob([u],{type:'application/pdf'})});toast('Resume saved')}
+    const data=new Blob([u],{type:'application/pdf'});
+    if(DL){await DL.save({filename:r.file,data});toast('Resume saved')}
+    else{/* self-hosted: ordinary browser download */
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=r.file;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast('Downloading resume')}}
   catch(e){toast(e&&e.code==='declined'?'Download cancelled':'Could not save the file')}
 }));
 
@@ -1415,4 +1427,5 @@ if(!reduce&&'IntersectionObserver' in window){
 
 
 
-</body></html>
+</body>
+</html>
